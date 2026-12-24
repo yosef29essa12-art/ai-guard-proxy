@@ -114,30 +114,34 @@ input{flex:1;background:#080d1a;border:1px solid var(--border);border-radius:9px
 <script>
 const ADMIN_PASS = "1234";
 
-function run(t){
-  document.getElementById('inp').value=t;
+function run(t) {
+  document.getElementById('inp').value = t;
   send();
 }
 
-async function send(){
-  const inp=document.getElementById('inp');
-  const txt=inp.value.trim();
-  if(!txt)return;
-  add(txt,'user');
-  inp.value='';
+async function send() {
+  const inp = document.getElementById('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  add(txt, 'user');
+  inp.value = '';
   const tid = addTyping();
-  try{
-    const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:txt})});
-    const d=await r.json();
+  try {
+    const r = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: txt })
+    });
+    const d = await r.json();
     removeTyping(tid);
-    add(d.status==='ALLOWED'?d.reply:'🚫 '+d.status+': '+d.reason,d.status==='ALLOWED'?'bot':'blocked');
+    add(d.status === 'ALLOWED' ? d.reply : '🚫 ' + d.status + ': ' + d.reason, d.status === 'ALLOWED' ? 'bot' : 'blocked');
     updateUI(d);
-  }catch(e){
+  } catch (e) {
     removeTyping(tid);
-    add('⚠️ Connection error. Please try again.','blocked');
+    add('⚠️ Connection error. Please try again.', 'blocked');
   }
 }
 
-async function unlock(){
+async function unlock() {
   const code = prompt("Enter Admin Password to unlock session:");
-  if(code !== ADMIN_PASS){
+  if (code !== ADMIN_PASS) {
