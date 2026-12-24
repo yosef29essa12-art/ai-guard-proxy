@@ -223,7 +223,17 @@ function setBilling(t){
     document.getElementById('price-pro').innerText='$1,990';document.getElementById('period-pro').innerText=' / year';
   }
 }
-function selectPlan(p){alert('Selected plan: '+p);}
+function selectPlan(p){
+  if(p==='24h-free'){
+    fetch('/api/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(r=>r.json())
+    .then(d=>{
+      prompt('Your 24-Hour Free Trial API Key is active! Copy it now (header: x-api-key):', d.api_key);
+    });
+  } else {
+    alert('Selected plan: '+p+'. Payment link will open here!');
+  }
+}
 function openLegalModal(t){
   var titles={terms:'Terms of Service',privacy:'Privacy Policy',refund:'Refund Policy'};
   var bodies={
