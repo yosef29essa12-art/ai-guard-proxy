@@ -35,18 +35,26 @@ def ask_gemini_ai(prompt: str) -> str:
         list_url = f"https://{host}/v1beta/models?key={api_key}"
         with urllib.request.urlopen(list_url, timeout=10) as r:
             models_data = json.loads(r.read().decode("utf-8"))
-        model_name = "models/gemini-2.5-flash"
+        model_name = ""
         for m in models_data.get("models", []):
-            if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", ""):
-                model_name = m["name"]
+            name = m.get("name", "")
+            methods = m.get("supportedGenerationMethods", [])
+            if "generateContent" in methods and "flash" in name and not any(x in name for x in ["image", "audio", "tts", "exp", "thinking"]):
+                model_name = name
                 break
+        if not model_name:
+            model_name = "models/gemini-flash-latest"
         url = f"https://{host}/v1beta/{model_name}:generateContent?key={api_key}"
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             return data["candidates"][0]["content"]["parts"][0]["text"]
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        return f"API Error {e.code}: {err_body[:120]}"
     except Exception as e:
+        return f"AI Fallback ({str(e)[:60]}): {prompt}"
         return f"AI Fallback ({str(e)[:60]}): {prompt}"
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
