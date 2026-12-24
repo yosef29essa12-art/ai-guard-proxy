@@ -11,6 +11,7 @@ app = FastAPI(title="AI Guard Proxy - Global Edition")
 
 security_logs = []
 stats = {"total": 0, "blocked": 0, "allowed": 0, "strikes": 0, "banned": False}
+CACHED_MODEL = None
 
 class ChatRequest(BaseModel):
     message: str
@@ -27,22 +28,31 @@ def log_event(event_type: str, status: str, detail: str):
         f.write(f"[{ts}] [{status}] [{event_type}] {detail}\n")
 
 def ask_gemini_ai(prompt: str) -> str:
+    global CACHED_MODEL
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return "GEMINI_API_KEY is missing"
     host = "generativelanguage" + "." + "googleapis" + "." + "com"
     try:
-        list_url = f"https://{host}/v1beta/models?key={api_key}"
-        with urllib.request.urlopen(list_url, timeout=10) as r:
-            models_data = json.loads(r.read().decode("utf-8"))
-        candidates = []
-        for m in models_data.get("models", []):
-            name = m.get("name", "")
-            methods = m.get("supportedGenerationMethods", [])
-            if "generateContent" in methods and not any(x in name for x in ["image", "audio", "tts", "exp", "thinking", "embedding", "vision"]):
-                candidates.append(name)
-        if not candidates:
-            candidates = ["models/gemini-2.5-flash", "models/gemini-2.0-flash", "models/gemini-1.5-flash"]
+        if CACHED_MODEL:
+            candidates = [CACHED_MODEL]
+        else:
+            list_url = f"https://{host}/v1beta/models?key={api_key}"
+            with urllib.request.urlopen(list_url, timeout=8) as r:
+                models_data = json.loads(r.read().decode("utf-8"))
+            flash_models = []
+            other_models = []
+            for m in models_data.get("models", []):
+                name = m.get("name", "")
+                methods = m.get("supportedGenerationMethods", [])
+                if "generateContent" in methods and not any(x in name for x in ["image", "audio", "tts", "exp", "thinking", "embedding", "vision", "pro"]):
+                    if "flash" in name:
+                        flash_models.append(name)
+                    else:
+                        other_models.append(name)
+            candidates = flash_models + other_models
+            if not candidates:
+                candidates = ["models/gemini-2.5-flash", "models/gemini-2.0-flash"]
 
         payload = json.dumps({
             "systemInstruction": {
@@ -50,22 +60,25 @@ def ask_gemini_ai(prompt: str) -> str:
             },
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
-                "temperature": 0.3
+                "temperature": 0.3,
+                "maxOutputTokens": 300
             }
         }).encode("utf-8")
 
         last_err = ""
-        for model_name in candidates[:5]:
+        for model_name in candidates[:4]:
             try:
                 url = f"https://{host}/v1beta/{model_name}:generateContent?key={api_key}"
                 req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=15) as resp:
+                with urllib.request.urlopen(req, timeout=12) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                     parts = data["candidates"][0]["content"]["parts"]
                     clean_parts = [p["text"] for p in parts if not p.get("thought") and "text" in p]
                     if clean_parts:
+                        CACHED_MODEL = model_name
                         return "".join(clean_parts).strip()
             except Exception as e:
+                CACHED_MODEL = None
                 last_err = str(e)
                 continue
         return f"All models busy ({last_err[:60]})"
