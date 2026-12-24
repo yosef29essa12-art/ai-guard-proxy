@@ -31,33 +31,32 @@ def ask_gemini_ai(prompt: str) -> str:
     if not api_key:
         return "GEMINI_API_KEY is missing"
     host = "generativelanguage" + "." + "googleapis" + "." + "com"
-    try:
-        list_url = f"https://{host}/v1beta/models?key={api_key}"
-        with urllib.request.urlopen(list_url, timeout=10) as r:
-            models_data = json.loads(r.read().decode("utf-8"))
-        candidates = []
-        for m in models_data.get("models", []):
-            name = m.get("name", "")
-            methods = m.get("supportedGenerationMethods", [])
-            if "generateContent" in methods and not any(x in name for x in ["image", "audio", "tts", "exp", "thinking", "embedding", "vision"]):
-                candidates.append(name)
-        if not candidates:
-            candidates = ["models/gemini-2.5-flash", "models/gemini-2.0-flash"]
-        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        last_err = ""
-        for model_name in candidates[:5]:
-            try:
-                url = f"https://{host}/v1beta/{model_name}:generateContent?key={api_key}"
-                req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    return data["candidates"][0]["content"]["parts"][0]["text"]
-            except Exception as e:
-                last_err = str(e)
-                continue
-        return f"All models busy ({last_err[:60]})"
-    except Exception as e:
-        return f"AI Fallback ({str(e)[:60]}): {prompt}"
+    candidates = ["models/gemini-2.5-flash", "models/gemini-2.0-flash"]
+    payload = json.dumps({
+        "systemInstruction": {
+            "parts": [{"text": "ענה תמיד בשפה שבה פנו אליך, בצורה קצרה, ברורה, טבעית וישירה. אל תציג מחשבות פנימיות, אל תפרט אפשרויות תשובה שונות, ואל תחזור על דברי המשתמש."}]
+        },
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.3,
+            "thinkingConfig": {"thinkingBudget": 0}
+        }
+    }).encode("utf-8")
+    last_err = ""
+    for model_name in candidates:
+        try:
+            url = f"https://{host}/v1beta/{model_name}:generateContent?key={api_key}"
+            req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                parts = data["candidates"][0]["content"]["parts"]
+                clean_parts = [p["text"] for p in parts if not p.get("thought") and "text" in p]
+                return "".join(clean_parts).strip()
+        except Exception as e:
+            last_err = str(e)
+            continue
+    return f"All models busy ({last_err[:60]})"
+
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
     stats["total"] += 1
