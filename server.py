@@ -31,7 +31,7 @@ def ask_gemini_ai(prompt: str) -> str:
     if not api_key:
         return "GEMINI_API_KEY is missing"
     host = "generativelanguage" + "." + "googleapis" + "." + "com"
-    candidates = ["models/gemini-2.5-flash", "models/gemini-2.0-flash"]
+    candidates = ["models/gemini-2.0-flash", "models/gemini-2.0-flash"]
     payload = json.dumps({
         "systemInstruction": {
             "parts": [{"text": "ענה תמיד בשפה שבה פנו אליך, בצורה קצרה, ברורה, טבעית וישירה. אל תציג מחשבות פנימיות, אל תפרט אפשרויות תשובה שונות, ואל תחזור על דברי המשתמש."}]
