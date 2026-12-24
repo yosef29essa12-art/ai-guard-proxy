@@ -208,4 +208,32 @@ input{flex:1;background:#080d1a;border:1px solid var(--border);border-radius:9px
     <div id="legal-content" style="line-height: 1.7; font-size: 15px; color: #cbd5e1;"></div>
   </div>
 </div>
-
+<script>
+function openPricingModal(){document.getElementById('pricing-modal').style.display='flex';}
+function closePricingModal(){document.getElementById('pricing-modal').style.display='none';}
+function setBilling(t){
+  var m=document.getElementById('btn-monthly'),y=document.getElementById('btn-yearly');
+  if(t==='monthly'){
+    m.style.background='#3b82f6';m.style.color='#fff';y.style.background='transparent';y.style.color='#94a3b8';
+    document.getElementById('price-standard').innerText='$29';document.getElementById('period-standard').innerText=' / month';
+    document.getElementById('price-pro').innerText='$199';document.getElementById('period-pro').innerText=' / month';
+  }else{
+    y.style.background='#3b82f6';y.style.color='#fff';m.style.background='transparent';m.style.color='#94a3b8';
+    document.getElementById('price-standard').innerText='$290';document.getElementById('period-standard').innerText=' / year';
+    document.getElementById('price-pro').innerText='$1,990';document.getElementById('period-pro').innerText=' / year';
+  }
+}
+function selectPlan(p){alert('Selected plan: '+p);}
+function openLegalModal(t){
+  var titles={terms:'Terms of Service',privacy:'Privacy Policy',refund:'Refund Policy'};
+  var bodies={
+    terms:'<p>AI Guard Proxy provides real-time AI security. 24-hour free trial included. Subscriptions billed in USD.</p>',
+    privacy:'<p>We collect minimal metadata to block threats. Payments are processed securely via PCI-DSS providers.</p>',
+    refund:'<p>Cancel anytime at yosef29essa.12@gmail.com. Active billing periods are non-refundable after the 24h trial.</p>'
+  };
+  document.getElementById('legal-title').innerText=titles[t];
+  document.getElementById('legal-content').innerHTML=bodies[t];
+  document.getElementById('legal-modal').style.display='flex';
+}
+function closeLegalModal(){document.getElementById('legal-modal').style.display='none';}
+</script>
