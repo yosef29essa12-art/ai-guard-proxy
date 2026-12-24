@@ -130,3 +130,6 @@ def reset_ban():
 @app.get("/")
 def serve_ui():
     return FileResponse("index.html")
+@app.get("/app.js")
+def serve_js():
+    return FileResponse("app.js")
