@@ -29,8 +29,8 @@ def log_event(event_type: str, status: str, detail: str):
 def ask_gemini_ai(prompt: str) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return "⚠️ GEMINI_API_KEY is missing in Render Environment Variables."
-     host = "generativelanguage" + "." + "googleapis" + "." + "com"
+        return "GEMINI_API_KEY is missing"
+    host = "generativelanguage" + "." + "googleapis" + "." + "com"
     url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
@@ -39,8 +39,7 @@ def ask_gemini_ai(prompt: str) -> str:
             data = json.loads(resp.read().decode("utf-8"))
             return data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as e:
-        return f"AI Engine Fallback (Error: {str(e)[:60]}): Safe response generated for '{prompt}'."
-
+        return f"AI Fallback ({str(e)[:50]}): {prompt}"
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
     stats["total"] += 1
