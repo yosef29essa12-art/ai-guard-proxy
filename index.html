@@ -96,114 +96,114 @@ input{flex:1;background:#080d1a;border:1px solid var(--border);border-radius:9px
       </div>
     </section>
     <section class="panel"><div class="panel-head"><h2>📡 Live Security Audit Log</h2></div><div id="logs"></div></section>
-  </main>
+  </main>                                                                                                                                                                                                                                                                                           
 </div>
-  <!-- כפתור צף מסודר בצד העליון של המסך -->
-<div style="position: fixed; top: 20px; left: 20px; z-index: 9990; font-family: Arial, sans-serif; direction: rtl;">
+  <!-- Floating Pricing Button (English) -->
+<div style="position: fixed; top: 20px; right: 20px; z-index: 9990; font-family: system-ui, -apple-system, sans-serif; direction: ltr;">
   <button type="button" onclick="openPricingModal()" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border: 1px solid #60a5fa; padding: 10px 22px; border-radius: 30px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); display: flex; align-items: center; gap: 8px;">
     <span>💎</span>
-    <span>מנוי ומחירים</span>
+    <span>Pricing & Plans</span>
   </button>
 </div>
 
-<!-- חלונית קופצת (Modal) של המחירים -->
-<div id="pricing-modal" style="display: none; position: fixed; inset: 0; background: rgba(5, 8, 17, 0.88); backdrop-filter: blur(6px); z-index: 9998; align-items: center; justify-content: center; padding: 20px; direction: rtl; font-family: Arial, sans-serif; overflow-y: auto;">
+<!-- Pricing Modal -->
+<div id="pricing-modal" style="display: none; position: fixed; inset: 0; background: rgba(5, 8, 17, 0.88); backdrop-filter: blur(6px); z-index: 9998; align-items: center; justify-content: center; padding: 20px; direction: ltr; font-family: system-ui, -apple-system, sans-serif; overflow-y: auto;">
   <div style="background: #0b0f19; border: 1px solid #1e293b; border-radius: 20px; max-width: 1080px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 35px 25px; color: #ffffff; position: relative; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7);">
-    <button type="button" onclick="closePricingModal()" style="position: absolute; top: 18px; left: 18px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: bold; font-size: 14px;">✕ סגור</button>
+    <button type="button" onclick="closePricingModal()" style="position: absolute; top: 18px; right: 18px; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: bold; font-size: 14px;">✕ Close</button>
 
-    <h2 style="font-size: 30px; margin-bottom: 8px; margin-top: 10px;">תוכניות ומנויים – AI Guard Proxy</h2>
-    <p style="color: #94a3b8; font-size: 16px; margin-bottom: 25px;">בחר את רמת ההגנה המתאימה למערכות ה-AI שלך (תשלום מאובטח ב-$)</p>
+    <h2 style="font-size: 30px; margin-bottom: 8px; margin-top: 10px;">AI Guard Proxy – Plans & Pricing</h2>
+    <p style="color: #94a3b8; font-size: 16px; margin-bottom: 25px;">Choose the right real-time protection level for your AI systems (USD)</p>
 
     <div style="display: inline-flex; background: #1e293b; padding: 5px; border-radius: 30px; margin-bottom: 30px;">
-      <button type="button" id="btn-monthly" onclick="setBilling('monthly')" style="background: #3b82f6; color: white; border: none; padding: 9px 22px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 14px;">חיוב חודשי</button>
-      <button type="button" id="btn-yearly" onclick="setBilling('yearly')" style="background: transparent; color: #94a3b8; border: none; padding: 9px 22px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 14px;">חיוב שנתי (חודשיים חינם)</button>
+      <button type="button" id="btn-monthly" onclick="setBilling('monthly')" style="background: #3b82f6; color: white; border: none; padding: 9px 22px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 14px;">Monthly</button>
+      <button type="button" id="btn-yearly" onclick="setBilling('yearly')" style="background: transparent; color: #94a3b8; border: none; padding: 9px 22px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 14px;">Yearly (2 Months Free)</button>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; text-align: right;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; text-align: left;">
       
-      <!-- 1. ניסיון 24 שעות -->
+      <!-- 1. 24-Hour Free Trial -->
       <div style="background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <span style="background: #1e293b; color: #38bdf8; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">התנסות מיידית</span>
-          <h3 style="font-size: 22px; margin: 12px 0 8px;">חינם ל-24 שעות</h3>
+          <span style="background: #1e293b; color: #38bdf8; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">INSTANT TRIAL</span>
+          <h3 style="font-size: 22px; margin: 12px 0 8px;">24-Hour Free Trial</h3>
           <div style="font-size: 36px; font-weight: bold; margin-bottom: 5px;">$0</div>
-          <p style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">פעיל למשך 24 שעות בדיוק מרגע ההרשמה</p>
+          <p style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">Active for exactly 24 hours upon activation</p>
           <ul style="list-style: none; padding: 0; color: #cbd5e1; line-height: 1.9; font-size: 14px;">
-            <li>✓ הגנה מלאה בזמן אמת ל-24 שעות</li>
-            <li>✓ חסימת פריצות ו-Prompt Injection</li>
-            <li>✓ גישה מלאה לדשבורד הניטור</li>
-            <li>✓ ללא הזנת אשראי וללא התחייבות</li>
+            <li>✓ Full real-time protection for 24 hours</li>
+            <li>✓ Prompt Injection & Jailbreak blocking</li>
+            <li>✓ Full access to live security logs</li>
+            <li>✓ No credit card required</li>
           </ul>
         </div>
-        <button type="button" onclick="selectPlan('24h-free')" style="width: 100%; margin-top: 20px; padding: 12px; background: #1e293b; color: white; border: 1px solid #334155; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">התחל 24 שעות חינם</button>
+        <button type="button" onclick="selectPlan('24h-free')" style="width: 100%; margin-top: 20px; padding: 12px; background: #1e293b; color: white; border: 1px solid #334155; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">Start 24h Free Trial</button>
       </div>
 
-      <!-- 2. מנוי רגיל -->
+      <!-- 2. Standard Plan -->
       <div style="background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <span style="background: #1e293b; color: #a78bfa; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">לעסקים ומפתחים</span>
-          <h3 style="font-size: 22px; margin: 12px 0 8px;">מנוי Standard</h3>
+          <span style="background: #1e293b; color: #a78bfa; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">FOR TEAMS & APPS</span>
+          <h3 style="font-size: 22px; margin: 12px 0 8px;">Standard Plan</h3>
           <div style="font-size: 36px; font-weight: bold; margin-bottom: 5px;">
-            <span id="price-standard">$29</span><span id="period-standard" style="font-size: 15px; color: #94a3b8;"> / לחודש</span>
+            <span id="price-standard">$29</span><span id="period-standard" style="font-size: 15px; color: #94a3b8;"> / month</span>
           </div>
-          <p id="desc-standard" style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">חיוב חודשי מתחדש, ביטול בכל עת</p>
+          <p id="desc-standard" style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">Billed monthly, cancel anytime</p>
           <ul style="list-style: none; padding: 0; color: #cbd5e1; line-height: 1.9; font-size: 14px;">
-            <li>✓ עד 50,000 בדיקות AI בחודש</li>
-            <li>✓ חסימת פריצות ודליפות מידע 24/7</li>
-            <li>✓ שמירת לוגים והתראות ל-30 יום</li>
-            <li>✓ תמיכה טכנית מהירה במייל</li>
+            <li>✓ Up to 50,000 AI requests / month</li>
+            <li>✓ 24/7 Prompt Injection & XSS firewall</li>
+            <li>✓ 30-day security logs retention</li>
+            <li>✓ Priority email support</li>
           </ul>
         </div>
-        <button type="button" onclick="selectPlan('standard')" style="width: 100%; margin-top: 20px; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">הצטרף למנוי Standard</button>
+        <button type="button" onclick="selectPlan('standard')" style="width: 100%; margin-top: 20px; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">Subscribe to Standard</button>
       </div>
 
-      <!-- 3. חשבון Pro ללא הגבלה -->
+      <!-- 3. Pro Unlimited Plan -->
       <div style="background: linear-gradient(180deg, #172554 0%, #111827 100%); border: 2px solid #3b82f6; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <span style="background: #3b82f6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">PRO – ללא הגבלה</span>
-          <h3 style="font-size: 22px; margin: 12px 0 8px;">חשבון Pro Unlimited</h3>
+          <span style="background: #3b82f6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold;">PRO – UNLIMITED</span>
+          <h3 style="font-size: 22px; margin: 12px 0 8px;">Pro Unlimited</h3>
           <div style="font-size: 36px; font-weight: bold; margin-bottom: 5px;">
-            <span id="price-pro">$199</span><span id="period-pro" style="font-size: 15px; color: #94a3b8;"> / לחודש</span>
+            <span id="price-pro">$199</span><span id="period-pro" style="font-size: 15px; color: #94a3b8;"> / month</span>
           </div>
-          <p id="desc-pro" style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">שימוש בלתי מוגבל למערכות קריטיות</p>
+          <p id="desc-pro" style="color: #94a3b8; font-size: 13px; margin-bottom: 20px;">Unlimited usage for mission-critical AI</p>
           <ul style="list-style: none; padding: 0; color: #ffffff; line-height: 1.9; font-size: 14px;">
-            <li>✓ <strong>ללא הגבלת בקשות ושימוש (Unlimited)</strong></li>
-            <li>✓ הגנה מתקדמת וחוקים בהתאמה אישית</li>
-            <li>✓ עדיפות במהירות עיבוד (Zero Latency)</li>
-            <li>✓ היסטוריית לוגים ללא הגבלה</li>
-            <li>✓ תמיכה אישית 24/7</li>
+            <li>✓ <strong>Unlimited AI requests & traffic</strong></li>
+            <li>✓ Custom firewall rules & advanced protection</li>
+            <li>✓ Ultra-low latency routing</li>
+            <li>✓ Unlimited log retention</li>
+            <li>✓ 24/7 dedicated support</li>
           </ul>
         </div>
-        <button type="button" onclick="selectPlan('pro')" style="width: 100%; margin-top: 20px; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);">הצטרף ל-Pro ללא הגבלה</button>
+        <button type="button" onclick="selectPlan('pro')" style="width: 100%; margin-top: 20px; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);">Get Pro Unlimited</button>
       </div>
 
     </div>
   </div>
 </div>
 
-<!-- תחתית האתר (Footer) -->
-<footer style="font-family: Arial, sans-serif; direction: rtl; background: #070a12; color: #94a3b8; padding: 35px 20px; border-top: 1px solid #1e293b; text-align: center; margin-top: 40px;">
+<!-- Footer -->
+<footer style="font-family: system-ui, -apple-system, sans-serif; direction: ltr; background: #070a12; color: #94a3b8; padding: 35px 20px; border-top: 1px solid #1e293b; text-align: center; margin-top: 40px;">
   <div style="max-width: 1100px; margin: 0 auto;">
-    <p style="margin-bottom: 15px; color: #e2e8f0; font-weight: bold;">AI Guard Proxy – שכבת הגנה וניטור למערכות בינה מלאכותית</p>
+    <p style="margin-bottom: 15px; color: #e2e8f0; font-weight: bold;">AI Guard Proxy – Real-time Security Layer for AI Systems</p>
     <div style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; font-size: 14px;">
-      <a href="javascript:void(0)" onclick="openPricingModal()" style="color: #38bdf8; font-weight: bold; text-decoration: none;">💎 מנוי ומחירים</a>
+      <a href="javascript:void(0)" onclick="openPricingModal()" style="color: #38bdf8; font-weight: bold; text-decoration: none;">💎 Pricing & Plans</a>
       <span>|</span>
-      <a href="javascript:void(0)" onclick="openLegalModal('terms')" style="color: #60a5fa; text-decoration: none;">תנאי שימוש</a>
+      <a href="javascript:void(0)" onclick="openLegalModal('terms')" style="color: #60a5fa; text-decoration: none;">Terms of Service</a>
       <span>|</span>
-      <a href="javascript:void(0)" onclick="openLegalModal('privacy')" style="color: #60a5fa; text-decoration: none;">מדיניות פרטיות</a>
+      <a href="javascript:void(0)" onclick="openLegalModal('privacy')" style="color: #60a5fa; text-decoration: none;">Privacy Policy</a>
       <span>|</span>
-      <a href="javascript:void(0)" onclick="openLegalModal('refund')" style="color: #60a5fa; text-decoration: none;">מדיניות ביטולים והחזרים</a>
+      <a href="javascript:void(0)" onclick="openLegalModal('refund')" style="color: #60a5fa; text-decoration: none;">Refund Policy</a>
       <span>|</span>
-      <a href="mailto:yosef29essa.12@gmail.com" style="color: #60a5fa; text-decoration: none;">צור קשר: yosef29essa.12@gmail.com</a>
+      <a href="mailto:yosef29essa.12@gmail.com" style="color: #60a5fa; text-decoration: none;">Contact: yosef29essa.12@gmail.com</a>
     </div>
-    <p style="font-size: 12px; color: #64748b;">© 2026 AI Guard Proxy. כל הזכויות שמורות. התשלומים באתר מאובטחים ומתבצעים בדולר ארה"ב (USD).</p>
+    <p style="font-size: 12px; color: #64748b;">© 2026 AI Guard Proxy. All rights reserved. Payments are processed securely in USD.</p>
   </div>
 </footer>
 
-<!-- חלונית מדיניות -->
-<div id="legal-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px; direction: rtl; font-family: Arial, sans-serif;">
-  <div style="background: #111827; border: 1px solid #334155; border-radius: 14px; max-width: 650px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 30px; color: #e2e8f0; position: relative; text-align: right;">
-    <button type="button" onclick="closeLegalModal()" style="position: absolute; top: 15px; left: 15px; background: #1e293b; color: white; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: bold;">✕ סגור</button>
+<!-- Legal Modal -->
+<div id="legal-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px; direction: ltr; font-family: system-ui, -apple-system, sans-serif;">
+  <div style="background: #111827; border: 1px solid #334155; border-radius: 14px; max-width: 650px; width: 100%; max-height: 80vh; overflow-y: auto; padding: 30px; color: #e2e8f0; position: relative; text-align: left;">
+    <button type="button" onclick="closeLegalModal()" style="position: absolute; top: 15px; right: 15px; background: #1e293b; color: white; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: bold;">✕ Close</button>
     <h3 id="legal-title" style="font-size: 22px; margin-bottom: 15px; color: #38bdf8;"></h3>
     <div id="legal-content" style="line-height: 1.7; font-size: 15px; color: #cbd5e1;"></div>
   </div>
@@ -220,8 +220,4 @@ input{flex:1;background:#080d1a;border:1px solid var(--border);border-radius:9px
     if (type === 'monthly') {
       btnM.style.background = '#3b82f6'; btnM.style.color = '#ffffff';
       btnY.style.background = 'transparent'; btnY.style.color = '#94a3b8';
-      document.getElementById('price-standard').innerText = '$29';
-      document.getElementById('period-standard').innerText = ' / לחודש';
-<script src="/app.js"></script>
-</body>
-</html>
+      document.getElementById('price-standard').innerText = '$29';  
