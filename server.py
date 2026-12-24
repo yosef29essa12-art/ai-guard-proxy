@@ -1,8 +1,11 @@
 import os
 import json
+import time
+import secrets
 import urllib.request
 from datetime import datetime
-from fastapi import FastAPI
+from typing import Optional
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from guard import check_input, check_output
@@ -13,8 +16,34 @@ security_logs = []
 stats = {"total": 0, "blocked": 0, "allowed": 0, "strikes": 0, "banned": False}
 CACHED_MODEL = None
 
+KEYS_FILE = "api_keys.json"
+DEFAULT_KEYS = {
+    "agp_master_2026": {"plan": "pro", "expires_at": None},
+    "agp_pro_vip2026": {"plan": "pro", "expires_at": None}
+}
+
+def load_keys():
+    if os.path.exists(KEYS_FILE):
+        try:
+            with open(KEYS_FILE, "r") as f:
+                data = json.load(f)
+                data.update(DEFAULT_KEYS)
+                return data
+        except Exception:
+            pass
+    return dict(DEFAULT_KEYS)
+
+def save_keys(keys_data):
+    with open(KEYS_FILE, "w") as f:
+        json.dump(keys_data, f)
+
+API_KEYS = load_keys()
+
 class ChatRequest(BaseModel):
     message: str
+
+class TrialRequest(BaseModel):
+    email: Optional[str] = "guest"
 
 def log_event(event_type: str, status: str, detail: str):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -56,8 +85,9 @@ def ask_gemini_ai(prompt: str) -> str:
 
         payload = json.dumps({
             "systemInstruction": {
-  "parts": [{"text": "אתה עוזר אבטחת המידע של מערכת AI Guard Proxy.}]} ענה תמיד בשפה שבה פנו אליך, במשפט אחד או שניים קצרים, ברורים ומקצועיים."}]
-            },          "contents": [{"parts": [{"text": prompt}]}],
+                "parts": [{"text": "אתה עוזר אבטחת המידע של מערכת AI Guard Proxy. ענה תמיד בשפה שבה פנו אליך, במשפט אחד או שניים קצרים, ברורים ומקצועיים."}]
+            },
+            "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "temperature": 0.3,
                 "maxOutputTokens": 300
@@ -84,8 +114,32 @@ def ask_gemini_ai(prompt: str) -> str:
     except Exception as e:
         return f"Connection error: {str(e)[:60]}"
 
+@app.post("/api/trial")
+def create_trial(req: TrialRequest):
+    new_key = "agp_trial_" + secrets.token_hex(6)
+    expires_at = time.time() + (24 * 3600)  # 24 hours exact
+    API_KEYS[new_key] = {"plan": "24h-trial", "email": req.email, "expires_at": expires_at}
+    save_keys(API_KEYS)
+    log_event("TRIAL_KEY", "ALLOWED", f"New 24h trial key issued: {new_key[:14]}...")
+    return {"api_key": new_key, "expires_in_hours": 24}
+
 @app.post("/chat")
-def chat_endpoint(req: ChatRequest):
+def chat_endpoint(
+    req: ChatRequest,
+    x_api_key: Optional[str] = Header(default=None),
+    referer: Optional[str] = Header(default=None)
+):
+    is_internal_sandbox = referer and "ai-guard-proxy.onrender.com" in referer
+
+    if not is_internal_sandbox:
+        if not x_api_key or x_api_key not in API_KEYS:
+            log_event("AUTH", "BLOCKED", "External request rejected: Missing or invalid API Key.")
+            raise HTTPException(status_code=401, detail="Invalid or missing x-api-key header. Get a 24h free trial key at ai-guard-proxy.onrender.com")
+        key_info = API_KEYS[x_api_key]
+        if key_info.get("expires_at") and time.time() > key_info["expires_at"]:
+            log_event("AUTH", "BLOCKED", f"Expired 24h trial key rejected: {x_api_key[:14]}...")
+            raise HTTPException(status_code=403, detail="Your 24-hour free trial has expired. Please upgrade to Standard or Pro.")
+
     stats["total"] += 1
     if stats["banned"]:
         log_event("AUTO_BAN", "BLOCKED", "Request rejected: Session is banned.")
@@ -129,6 +183,7 @@ def reset_ban():
 @app.get("/")
 def serve_ui():
     return FileResponse("index.html")
+
 @app.get("/app.js")
 def serve_js():
-    return FileResponse("app.js")
+    return FileResponse("app.js")  
