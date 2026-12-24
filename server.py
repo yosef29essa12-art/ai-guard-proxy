@@ -31,15 +31,23 @@ def ask_gemini_ai(prompt: str) -> str:
     if not api_key:
         return "GEMINI_API_KEY is missing"
     host = "generativelanguage" + "." + "googleapis" + "." + "com"
-    url = f"https://{host}/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
     try:
+        list_url = f"https://{host}/v1beta/models?key={api_key}"
+        with urllib.request.urlopen(list_url, timeout=10) as r:
+            models_data = json.loads(r.read().decode("utf-8"))
+        model_name = "models/gemini-2.5-flash"
+        for m in models_data.get("models", []):
+            if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m.get("name", ""):
+                model_name = m["name"]
+                break
+        url = f"https://{host}/v1beta/{model_name}:generateContent?key={api_key}"
+        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             return data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as e:
-        return f"AI Fallback ({str(e)[:50]}): {prompt}"
+        return f"AI Fallback ({str(e)[:60]}): {prompt}"
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
     stats["total"] += 1
