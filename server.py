@@ -125,5 +125,8 @@ def reset_ban():
     stats["strikes"] = 0
     stats["banned"] = False
     log_event("ADMIN", "ALLOWED", "Admin unlocked user session.")
+    @app.get("/")
+def serve_ui():
+    return FileResponse("index.html")
     return {"status": "RESET", "logs": security_logs[:15], "stats": stats}
 
