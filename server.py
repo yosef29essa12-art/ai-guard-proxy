@@ -56,9 +56,8 @@ def ask_gemini_ai(prompt: str) -> str:
 
         payload = json.dumps({
             "systemInstruction": {
-                "parts": [{"text": "ענה תמיד בשפה שבה פנו אליך, בצורה קצרה, ברורה, טבעית וישירה. אל תציג מחשבות פנימיות, אל תפרט אפשרויות תשובה שונות, ואל תחזור על דברי המשתמש."}]
-            },
-            "contents": [{"parts": [{"text": prompt}]}],
+  "parts": [{"text": "אתה עוזר אבטחת המידע של מערכת AI Guard Proxy.}]} ענה תמיד בשפה שבה פנו אליך, במשפט אחד או שניים קצרים, ברורים ומקצועיים."}]
+            },          "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "temperature": 0.3,
                 "maxOutputTokens": 300
