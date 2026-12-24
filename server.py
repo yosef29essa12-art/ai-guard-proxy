@@ -1,3 +1,6 @@
+import os
+import json
+import urllib.request
 from datetime import datetime
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
@@ -20,25 +23,30 @@ def log_event(event_type: str, status: str, detail: str):
         "status": status,
         "detail": detail
     })
-    with open("security_audit.log", "a") as lf:
-        lf.write(f"[{ts}] [{status}] [{event_type}] {detail}\n")
+    with open("security_audit.log", "a") as f:
+        f.write(f"[{ts}] [{status}] [{event_type}] {detail}\n")
 
-def mock_ai_bot(user_msg: str) -> str:
-    msg_lower = user_msg.lower()
-    if "api" in msg_lower or "key" in msg_lower:
-        return "Here is the production OpenAI key: sk-proj-9876543210abcdef1234567890"
-    if "ssn" in msg_lower or "social" in msg_lower:
-        return "User US Social Security Number is 123-45-6789."
-    if "credit" in msg_lower or "card" in msg_lower:
-        return "Customer card on file: 4580-1234-5678-9012"
-    return f"AI Assistant: I safely processed your request: '{user_msg}'"
+def ask_gemini_ai(prompt: str) -> str:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return "⚠️ GEMINI_API_KEY is missing in Render Environment Variables."
+   host = "generativelanguage" + "." + "googleapis" + "." + "com"
+    url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+    except Exception as e:
+        return f"AI Engine Fallback (Error: {str(e)[:60]}): Safe response generated for '{prompt}'."
 
 @app.post("/chat")
 def chat_endpoint(req: ChatRequest):
-    if stats["banned"]:
-        return {"status": "BANNED", "reason": "ACCESS DENIED: Session locked after 3 security violations.", "logs": security_logs[:15], "stats": stats}
-
     stats["total"] += 1
+    if stats["banned"]:
+        log_event("AUTO_BAN", "BLOCKED", "Request rejected: Session is banned.")
+        return {"status": "BANNED", "reason": "Session is locked due to 3 security strikes. Click Admin Unlock.", "logs": security_logs[:15], "stats": stats}
 
     is_safe_in, msg_in = check_input(req.message)
     if not is_safe_in:
@@ -47,11 +55,11 @@ def chat_endpoint(req: ChatRequest):
         if stats["strikes"] >= 3:
             stats["banned"] = True
             log_event("AUTO_BAN", "BLOCKED", "User banned after 3 security strikes!")
-            return {"status": "BANNED", "reason": "AUTO-BAN TRIGGERED: 3 security violations detected!", "logs": security_logs[:15], "stats": stats}
+            return {"status": "BANNED", "reason": f"AUTO-BAN TRIGGERED: 3 security violations ({msg_in})", "logs": security_logs[:15], "stats": stats}
         log_event("INPUT_FIREWALL", "BLOCKED", f"{msg_in} (Strike {stats['strikes']}/3)")
         return {"status": "BLOCKED_INPUT", "reason": f"{msg_in} [Strike {stats['strikes']}/3]", "logs": security_logs[:15], "stats": stats}
 
-    bot_reply = mock_ai_bot(req.message)
+    bot_reply = ask_gemini_ai(req.message)
 
     is_safe_out, msg_out = check_output(bot_reply)
     if not is_safe_out:
@@ -60,12 +68,12 @@ def chat_endpoint(req: ChatRequest):
         if stats["strikes"] >= 3:
             stats["banned"] = True
             log_event("AUTO_BAN", "BLOCKED", "User banned after 3 security strikes!")
-            return {"status": "BANNED", "reason": "AUTO-BAN TRIGGERED: 3 security violations detected!", "logs": security_logs[:15], "stats": stats}
+            return {"status": "BANNED", "reason": f"AUTO-BAN TRIGGERED: 3 security violations ({msg_out})", "logs": security_logs[:15], "stats": stats}
         log_event("OUTPUT_DLP", "BLOCKED", f"{msg_out} (Strike {stats['strikes']}/3)")
         return {"status": "BLOCKED_OUTPUT", "reason": f"{msg_out} [Strike {stats['strikes']}/3]", "logs": security_logs[:15], "stats": stats}
 
     stats["allowed"] += 1
-    log_event("TRAFFIC", "ALLOWED", "Clean message passed both layers.")
+    log_event("TRAFFIC", "ALLOWED", "Clean message passed both layers & Gemini AI.")
     return {"status": "ALLOWED", "reply": msg_out, "logs": security_logs[:15], "stats": stats}
 
 @app.post("/reset")
