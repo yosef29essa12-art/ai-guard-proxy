@@ -30,7 +30,7 @@ def ask_gemini_ai(prompt: str) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return "⚠️ GEMINI_API_KEY is missing in Render Environment Variables."
-   host = "generativelanguage" + "." + "googleapis" + "." + "com"
+     host = "generativelanguage" + "." + "googleapis" + "." + "com"
     url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
     req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
