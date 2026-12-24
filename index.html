@@ -119,3 +119,20 @@ async function unlock(){
   const r=await fetch('/reset',{method:'POST'}),d=await r.json();
   add('🔓 ADMIN: Session unlocked.','bot');updateUI(d);
 }
+}
+function clearChat(){document.getElementById('chat-box').innerHTML='<div class="msg bot" dir="auto">🛡️ Chat cleared.</div>'}
+function updateUI(d){
+  if(d.stats){
+    document.getElementById('s-tot').textContent=d.stats.total;
+    document.getElementById('s-all').textContent=d.stats.allowed;
+    document.getElementById('s-blk').textContent=d.stats.blocked;
+    document.getElementById('s-str').textContent=d.stats.strikes+'/3'+(d.stats.banned?' (BANNED)':'');
+  }
+  if(d.logs){
+    const box=document.getElementById('logs');box.innerHTML='';
+    d.logs.forEach(l=>{const el=document.createElement('div');el.className='log '+l.status;el.innerHTML='<b>['+l.time+'] '+l.type+'</b><br>';el.appendChild(document.createTextNode(l.detail));box.appendChild(el)});
+  }
+}
+</script>
+</body>
+</html>
