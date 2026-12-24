@@ -52,7 +52,7 @@ def ask_gemini_ai(prompt: str) -> str:
                         other_models.append(name)
             candidates = flash_models + other_models
             if not candidates:
-                candidates = ["models/gemini-2.5-flash", "models/gemini-2.0-flash"]
+                candidates = ["models/gemini-2.0-flash", "models/gemini-2.0-flash"]
 
         payload = json.dumps({
             "systemInstruction": {
