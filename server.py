@@ -140,10 +140,10 @@ def create_trial(req: TrialRequest):
     API_KEYS[new_key] = {"plan": "24h-trial", "email": req.email, "expires_at": expires_at}
     save_keys(API_KEYS)
  try:
-        supa_payload = json.dumps({
+supa_payload = json.dumps({
             "p_code": new_key,
             "p_email": req.email,
-            "p_expires_at": datetime.utcfromtimestamp(expires_at).isoformat() + "Z"
+            "p_expires_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(expires_at))
         }).encode("utf-8")
         supa_headers = {
             "apikey": SUPABASE_ANON_KEY,
