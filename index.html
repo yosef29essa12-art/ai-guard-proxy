@@ -345,6 +345,7 @@ try {
       }
 
       localStorage.setItem('ai_guard_license', JSON.stringify(data)); 
+  localStorage.setItem('agp_license_key', code);
       statusEl.style.color = '#10b981';
       statusEl.innerText = '✅ ' + data.plan + ' activated! Valid until ' + new Date(data.expires_at).toLocaleDateString();
 
