@@ -398,7 +398,7 @@ headers = {
 payload = {"message": "User prompt goes here..."}
 
 res = requests.post(url, json=payload, headers=headers).json()
-if res.get("status") == "BLOCKED":
+if res.get("status") != "ALLOWED":
     print("Blocked by AI Guard:", res.get("reason"))
 else:
     print("Safe response:", res.get("reply"))`;
