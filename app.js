@@ -62,7 +62,7 @@ function updateUI(d) {
     document.getElementById('s-blk').textContent = d.stats.blocked;
     document.getElementById('s-str').textContent = d.stats.strikes + '/3' + (d.stats.banned ? ' (BANNED)' : '');
   }
-  if (d.logs) {
+ if (d.logs && d.logs.length > 0) {
     const box = document.getElementById('logs');
     box.innerHTML = '';
     d.logs.forEach(l => {
