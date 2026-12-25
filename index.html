@@ -275,6 +275,7 @@ function selectPlan(p) {
     fetch('/api/trial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
       .then(function(r) { return r.json(); })
       .then(function(d) {
+        if (d && d.api_key) localStorage.setItem('agp_license_key', d.api_key);
         prompt('Your 24-Hour Free Trial API Key is active! Copy it now (header: x-api-key):', d.api_key);
       });
   } else {
