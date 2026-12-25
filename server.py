@@ -38,7 +38,26 @@ def save_keys(keys_data):
         json.dump(keys_data, f)
 
 API_KEYS = load_keys()
+SUPABASE_URL = "https://supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR1Z2Z4eGpieXZqeHlybnZ4ZXh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDUwNjU5MjcsImV4cCI6MjA2MDY0MTkyN30.8v_1n8l2y_N89aT9w8u1u0sW3_n_2h4U5o7P0q1w2e3"
 
+def check_supabase_key(key: str):
+    try:
+        url = f"{SUPABASE_URL}/rest/v1/rpc/verify_license_key"
+        payload = json.dumps({"input_code": key}).encode("utf-8")
+        headers = {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
+            "Content-Type": "application/json"
+        }
+        req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if data and data.get("valid") and data.get("is_active"):
+                return data
+    except Exception:
+        pass
+    return None
 class ChatRequest(BaseModel):
     message: str
 
@@ -131,15 +150,30 @@ def chat_endpoint(
 ):
     is_internal_sandbox = referer and "ai-guard-proxy.onrender.com" in referer
 
-    if not is_internal_sandbox:
-        if not x_api_key or x_api_key not in API_KEYS:
-            log_event("AUTH", "BLOCKED", "External request rejected: Missing or invalid API Key.")
-            raise HTTPException(status_code=401, detail="Invalid or missing x-api-key header. Get a 24h free trial key at ai-guard-proxy.onrender.com")
-        key_info = API_KEYS[x_api_key]
-        if key_info.get("expires_at") and time.time() > key_info["expires_at"]:
-            log_event("AUTH", "BLOCKED", f"Expired 24h trial key rejected: {x_api_key[:14]}...")
-            raise HTTPException(status_code=403, detail="Your 24-hour free trial has expired. Please upgrade to Standard or Pro.")
+ if not is_internal_sandbox:
+        if not x_api_key:
+            log_event("AUTH", "BLOCKED", "External request rejected: Missing API Key.")
+            raise HTTPException(status_code=401, detail="Missing x-api-key header.")
 
+        key_info = API_KEYS.get(x_api_key)
+        if not key_info:
+            supa_data = check_supabase_key(x_api_key)
+            if supa_data:
+                key_info = {
+                    "plan": supa_data.get("plan", "pro"),
+                    "expires_at": supa_data.get("expires_at")
+                }
+                API_KEYS[x_api_key] = key_info
+            else:
+                log_event("AUTH", "BLOCKED", f"External request rejected: Invalid API Key ({x_api_key[:10]}...).")
+                raise HTTPException(status_code=401, detail="Invalid x-api-key header.")
+
+        exp = key_info.get("expires_at")
+        if exp:
+            is_expired = (time.time() > exp) if isinstance(exp, (int, float)) else (datetime.utcnow().isoformat() > str(exp))
+            if is_expired:
+                log_event("AUTH", "BLOCKED", f"Expired key rejected: {x_api_key[:14]}...")
+                raise HTTPException(status_code=403, detail="Your license key has expired. Please renew your subscription.")
     stats["total"] += 1
     if stats["banned"]:
         log_event("AUTO_BAN", "BLOCKED", "Request rejected: Session is banned.")
