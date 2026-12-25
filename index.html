@@ -291,11 +291,9 @@ function closeLegalModal() {
 }
 </script>
  <script src="/app.js"></script>
-  <script src="https://jsdelivr.net"></script>
-<script>
+ <script>
   const SUPABASE_URL = 'https://supabase.co';
   const SUPABASE_ANON_KEY = 'הדבק_כאן_את_המפתח_הציבורי_ANON_KEY';
-  const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   async function activateLicenseKey() {
     const code = document.getElementById('license-input').value.trim();
@@ -309,35 +307,44 @@ function closeLegalModal() {
     statusEl.style.color = '#38bdf8';
     statusEl.innerText = 'Verifying license key...';
 
-    const { data, error } = await sbClient
-      .from('subscriptions')
-      .select('code, plan, expires_at, is_active')
-      .eq('code', code)
-      .single();
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?code=eq.' + encodeURIComponent(code) + '&select=code,plan,expires_at,is_active', {
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+        }
+      });
 
-    if (error || !data || !data.is_active) {
+      if (!res.ok) throw new Error('Network error');
+      const rows = await res.json();
+      const data = rows[0];
+
+      if (!data || !data.is_active) {
+        statusEl.style.color = '#ef4444';
+        statusEl.innerText = 'Invalid or inactive license key.';
+        return;
+      }
+
+      if (new Date() > new Date(data.expires_at)) {
+        statusEl.style.color = '#f59e0b';
+        statusEl.innerText = 'This license key has expired. Please renew your plan.';
+        localStorage.removeItem('ai_guard_license');
+        return;
+      }
+
+      localStorage.setItem('ai_guard_license', JSON.stringify(data));
+      statusEl.style.color = '#10b981';
+      statusEl.innerText = '✅ ' + data.plan + ' activated! Valid until ' + new Date(data.expires_at).toLocaleDateString();
+
+      setTimeout(() => {
+        closePricingModal();
+        document.getElementById('landing').style.display = 'none';
+        document.getElementById('app-view').style.display = 'flex';
+      }, 1200);
+    } catch (err) {
       statusEl.style.color = '#ef4444';
-      statusEl.innerText = 'Invalid or inactive license key.';
-      return;
+      statusEl.innerText = 'Connection error. Please try again.';
     }
-
-    if (new Date() > new Date(data.expires_at)) {
-      statusEl.style.color = '#f59e0b';
-      statusEl.innerText = 'This license key has expired. Please renew your plan.';
-      localStorage.removeItem('ai_guard_license');
-      return;
-    }
-
-    localStorage.setItem('ai_guard_license', JSON.stringify(data));
-    statusEl.style.color = '#10b981';
-    statusEl.innerText = '✅ ' + data.plan + ' activated! Valid until ' + new Date(data.expires_at).toLocaleDateString();
-
-    setTimeout(() => {
-      closePricingModal();
-      document.getElementById('landing').style.display = 'none';
-      document.getElementById('app-view').style.display = 'flex';
-    }, 1200);
   }
 </script>
-</body>
 </html>                                                
