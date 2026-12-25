@@ -316,23 +316,25 @@ function closeLegalModal() {
 
     statusEl.style.color = '#38bdf8';
     statusEl.innerText = 'Verifying license key...';
+try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/verify_license_key', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ input_code: code })
+    });
 
-    try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/subscriptions?code=eq.' + encodeURIComponent(code) + '&select=code,plan,expires_at,is_active', {
-  headers: {
-          'apikey': SUPABASE_ANON_KEY
-        }
-      });
+    if (!res.ok) throw new Error('Network error');
+    const data = await res.json();
 
-      if (!res.ok) throw new Error('Network error');
-      const rows = await res.json();
-      const data = rows[0];
-
-      if (!data || !data.is_active) {
-        statusEl.style.color = '#ef4444';
-        statusEl.innerText = 'Invalid or inactive license key.';
-        return;
-      }
+    if (!data || !data.valid || !data.is_active) {
+      statusEl.style.color = '#ef4444';
+      statusEl.innerText = 'Invalid or inactive license key.';
+      return;
+    }
 
       if (new Date() > new Date(data.expires_at)) {
         statusEl.style.color = '#f59e0b';
@@ -341,7 +343,7 @@ function closeLegalModal() {
         return;
       }
 
-      localStorage.setItem('ai_guard_license', JSON.stringify(data));
+      localStorage.setItem('ai_guard_license', JSON.stringify(data)); 
       statusEl.style.color = '#10b981';
       statusEl.innerText = '✅ ' + data.plan + ' activated! Valid until ' + new Date(data.expires_at).toLocaleDateString();
 
