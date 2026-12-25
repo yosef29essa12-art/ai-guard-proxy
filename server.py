@@ -139,11 +139,21 @@ def create_trial(req: TrialRequest):
     expires_at = time.time() + (24 * 3600)  # 24 hours exact
     API_KEYS[new_key] = {"plan": "24h-trial", "email": req.email, "expires_at": expires_at}
     save_keys(API_KEYS)
- try:
-supa_payload = json.dumps({
+  try:
+        supa_payload = json.dumps({
             "p_code": new_key,
             "p_email": req.email,
             "p_expires_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(expires_at))
+        }).encode("utf-8")
+        supa_headers = {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
+            "Content-Type": "application/json"
+        }
+        supa_req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/rpc/create_trial_key", data=supa_payload, headers=supa_headers, method="POST")
+        urllib.request.urlopen(supa_req, timeout=5)
+    except Exception:
+        pass
         }).encode("utf-8")
         supa_headers = {
             "apikey": SUPABASE_ANON_KEY,
