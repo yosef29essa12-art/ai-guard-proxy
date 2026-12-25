@@ -150,7 +150,7 @@ def chat_endpoint(
 ):
     is_internal_sandbox = referer and "ai-guard-proxy.onrender.com" in referer
 
- if not is_internal_sandbox:
+    if not is_internal_sandbox:
         if not x_api_key:
             log_event("AUTH", "BLOCKED", "External request rejected: Missing API Key.")
             raise HTTPException(status_code=401, detail="Missing x-api-key header.")
