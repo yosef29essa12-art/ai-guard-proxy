@@ -372,6 +372,11 @@ try {
     <p style="margin: 0 0 16px 0; font-size: 13px; color: #94a3b8; line-height: 1.5;">
       Send every user prompt through our firewall before passing it to your AI model. Your active license key is automatically filled below:
     </p>
+    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+      <button type="button" id="tab-python" onclick="switchApiTab('python')" style="background: #0284c7; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Python</button>
+      <button type="button" id="tab-node" onclick="switchApiTab('node')" style="background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Node.js</button>
+      <button type="button" id="tab-curl" onclick="switchApiTab('curl')" style="background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">cURL</button>
+    </div>
     <pre id="api-snippet-box" style="background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 14px; font-size: 12px; color: #a5f3fc; overflow-x: auto; line-height: 1.5; margin: 0 0 14px 0;"></pre>
     <div style="display: flex; justify-content: flex-end; gap: 10px;">
       <button type="button" id="copy-api-btn" onclick="copyApiSnippet()" style="background: #0284c7; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;">📋 Copy Python Code</button>
@@ -380,42 +385,54 @@ try {
 </div>
 
 <script>
-function openApiModal() {
-  let savedKey = 'YOUR_LICENSE_KEY';
-  try {
-    const rawLicense = localStorage.getItem('ai_guard_license');
-    if (rawLicense) {
-      const parsed = JSON.parse(rawLicense);
-      savedKey = parsed.license_key || parsed.key || localStorage.getItem('agp_license_key') || 'YOUR_LICENSE_KEY';
-    }
-  } catch (e) {}
+let currentApiLang = 'python';
+  function getActiveLicenseKey() {
+    let savedKey = 'YOUR_LICENSE_KEY';
+    try {
+      const rawLicense = localStorage.getItem('ai_guard_license');
+      if (rawLicense) {
+        const parsed = JSON.parse(rawLicense);
+        savedKey = parsed.license_key || parsed.key || localStorage.getItem('agp_license_key') || 'YOUR_LICENSE_KEY';
+      } else if (localStorage.getItem('agp_license_key')) {
+        savedKey = localStorage.getItem('agp_license_key');
+      }
+    } catch (e) {}
+    return savedKey;
+  }
 
-  const code = `import requests
+  function switchApiTab(lang) {
+    currentApiLang = lang;
+    const savedKey = getActiveLicenseKey();
+    const baseUrl = "https://" + "https://onrender.com";
+    const snippets = {
+      python: `import requests\n\nurl = "${baseUrl}"\nheaders = {\n    "Content-Type": "application/json",\n    "x-api-key": "${savedKey}"\n}\npayload = {"message": "User prompt goes here..."}\n\nres = requests.post(url, json=payload, headers=headers).json()\nif res.get("status") != "ALLOWED":\n    print("Blocked by AI Guard:", res.get("reason"))\nelse:\n    print("Safe response:", res.get("reply"))`,
+      node: `const res = await fetch("${baseUrl}", {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    "x-api-key": "${savedKey}"\n  },\n  body: JSON.stringify({ message: "User prompt goes here..." })\n});\nconst data = await res.json();\nif (data.status !== "ALLOWED") console.log("Blocked:", data.reason);\nelse console.log("Safe response:", data.reply);`,
+      curl: `curl -X POST ${baseUrl} \\\n  -H "Content-Type: application/json" \\\n  -H "x-api-key: ${savedKey}" \\\n  -d '{"message": "User prompt goes here..."}'`
+    };
+    document.getElementById('api-snippet-box').innerText = snippets[lang];
+    ['python', 'node', 'curl'].forEach(t => {
+      const el = document.getElementById('tab-' + t);
+      if (el) {
+        el.style.background = (t === lang) ? '#0284c7' : '#1e293b';
+        el.style.color = (t === lang) ? '#fff' : '#94a3b8';
+        el.style.border = (t === lang) ? 'none' : '1px solid #334155';
+      }
+    });
+  }
 
-url = "https://ai-guard-proxy.onrender.com/chat"
-headers = {
-    "Content-Type": "application/json",
-    "x-api-key": "${savedKey}"
-}
-payload = {"message": "User prompt goes here..."}
+  function openApiModal() {
+    switchApiTab(currentApiLang);
+    document.getElementById('api-connect-modal').style.display = 'flex';
+  }
 
-res = requests.post(url, json=payload, headers=headers).json()
-if res.get("status") != "ALLOWED":
-    print("Blocked by AI Guard:", res.get("reason"))
-else:
-    print("Safe response:", res.get("reply"))`;
-  document.getElementById('api-snippet-box').innerText = code;
-  document.getElementById('api-connect-modal').style.display = 'flex';
-}
-
-function copyApiSnippet() {
-  const text = document.getElementById('api-snippet-box').innerText;
-  navigator.clipboard.writeText(text);
-  const btn = document.getElementById('copy-api-btn');
-  btn.innerText = '✅ Copied!';
-  setTimeout(() => { btn.innerText = '📋 Copy Python Code'; }, 2000);
-}
-</script> 
+  function copyApiSnippet() {
+    const text = document.getElementById('api-snippet-box').innerText;
+    navigator.clipboard.writeText(text);
+    const btn = document.getElementById('copy-api-btn');
+    btn.innerText = '✅ Copied!';
+    setTimeout(() => { btn.innerText = '📋 Copy Code'; }, 2000);
+  }
+</script>
   <!-- Privacy Policy & Security Trust Modal -->
 <button type="button" onclick="document.getElementById('privacy-modal').style.display='flex'" style="position: fixed; bottom: 24px; left: 24px; z-index: 9998; background: rgba(15, 23, 42, 0.9); color: #94a3b8; border: 1px solid #334155; padding: 10px 16px; border-radius: 50px; font-weight: 500; font-size: 13px; cursor: pointer; backdrop-filter: blur(6px);">
   🛡️ Privacy &amp; Security Policy
