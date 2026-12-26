@@ -142,7 +142,7 @@ def create_trial(req: TrialRequest):
     try:
         supa_payload = json.dumps({
             "p_code": new_key,
-            "p_email": req.email,
+          "p_email": "trial@user.com",
             "p_expires_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(expires_at))
         }).encode("utf-8")
         supa_headers = {
