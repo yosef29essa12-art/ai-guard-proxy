@@ -154,16 +154,7 @@ def create_trial(req: TrialRequest):
         urllib.request.urlopen(supa_req, timeout=5)
     except Exception:
         pass
-        }).encode("utf-8")
-        supa_headers = {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
-            "Content-Type": "application/json"
-        }
-        supa_req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/rpc/create_trial_key", data=supa_payload, headers=supa_headers, method="POST")
-        urllib.request.urlopen(supa_req, timeout=5)
-    except Exception:
-        pass
+      
     log_event("TRIAL_KEY", "ALLOWED", f"New 24h trial key issued: {new_key[:14]}...")
     return {"api_key": new_key, "expires_in_hours": 24}
 
