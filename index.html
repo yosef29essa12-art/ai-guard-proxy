@@ -416,4 +416,25 @@ function copyApiSnippet() {
   setTimeout(() => { btn.innerText = '📋 Copy Python Code'; }, 2000);
 }
 </script> 
+  <!-- Privacy Policy & Security Trust Modal -->
+<button type="button" onclick="document.getElementById('privacy-modal').style.display='flex'" style="position: fixed; bottom: 24px; left: 24px; z-index: 9998; background: rgba(15, 23, 42, 0.9); color: #94a3b8; border: 1px solid #334155; padding: 10px 16px; border-radius: 50px; font-weight: 500; font-size: 13px; cursor: pointer; backdrop-filter: blur(6px);">
+  🛡️ Privacy &amp; Security Policy
+</button>
+
+<div id="privacy-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 10001; align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: #0f172a; border: 1px solid #334155; border-radius: 14px; max-width: 560px; width: 100%; padding: 26px; position: relative; color: #e2e8f0; box-shadow: 0 20px 50px rgba(0,0,0,0.65); max-height: 85vh; overflow-y: auto;">
+    <button type="button" onclick="document.getElementById('privacy-modal').style.display='none'" style="position: absolute; top: 14px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer;">✕</button>
+    <h3 style="margin: 0 0 12px 0; font-size: 19px; color: #38bdf8;">🛡️ Privacy Policy &amp; Zero-Retention Architecture</h3>
+    <div style="font-size: 13.5px; color: #cbd5e1; line-height: 1.65;">
+      <p style="margin: 0 0 10px 0;"><strong style="color: #f8fafc;">1. Zero Prompt Storage (In-Memory Processing):</strong><br>
+      AI Guard Proxy inspects prompts strictly in volatile memory (RAM) in real time. We never store, log, or train models on your users' raw prompts or sensitive business payloads.</p>
+      <p style="margin: 0 0 10px 0;"><strong style="color: #f8fafc;">2. Data Loss Prevention (DLP) &amp; Encryption:</strong><br>
+      All API traffic is encrypted in transit via TLS 1.3. Sensitive PII (credit cards, national IDs, API secrets) is detected and blocked before reaching external LLM providers.</p>
+      <p style="margin: 0 0 10px 0;"><strong style="color: #f8fafc;">3. Subscription &amp; Account Data:</strong><br>
+      We only retain your license key, subscription status, and billing email solely for authentication, rate limiting, and account support.</p>
+      <p style="margin: 0;"><strong style="color: #f8fafc;">4. Terms of Service:</strong><br>
+      Service is provided on an "as-is" commercial SaaS basis. Subscriptions may be canceled anytime via PayPal or by contacting support.</p>
+    </div>
+  </div>
+</html>
 </html>                                                
