@@ -150,7 +150,7 @@ def create_trial(req: TrialRequest):
             "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
             "Content-Type": "application/json"
         }
-        supa_req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/rpc/create_trial_key", data=supa_payload, headers=supa_headers, method="POST")
+        supa_req = urllib.request.Request(f"{SUPABASE_URL}/rest/v1/rpc/create_trial_key", data=supa_payload, headers=supa_headers, method="POST"supa_req = urllib.request.Request(f"{SUPABASE_URL.strip().rstrip('/').replace('http://', 'https://')}/rest/v1/rpc/create_trial_key", data=supa_payload, headers=supa_headers, method="POST")
         urllib.request.urlopen(supa_req, timeout=5)
     except Exception as e:
        print("SUPA_TRIAL_ERROR:", e)
