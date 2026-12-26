@@ -146,8 +146,8 @@ def create_trial(req: TrialRequest):
             "p_expires_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(expires_at))
         }).encode("utf-8")
         supa_headers = {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
+          "apikey": "sb_publishable_3SaPOULDBfKy1D9mos0h1Q_-GNDdGTm",
+            "Authorization": "Bearer sb_publishable_3SaPOULDBfKy1D9mos0h1Q_-GNDdGTm",
             "Content-Type": "application/json"
         } 
         supa_req = urllib.request.Request("https://" + "grvzbvxrgxqrxfogytfk" + ".supabase.co/rest/v1/rpc/create_trial_key", data=supa_payload, headers=supa_headers, method="POST")
