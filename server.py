@@ -139,7 +139,7 @@ def create_trial(req: TrialRequest):
     expires_at = time.time() + (24 * 3600)  # 24 hours exact
     API_KEYS[new_key] = {"plan": "24h-trial", "email": req.email, "expires_at": expires_at}
     save_keys(API_KEYS)
-  try:
+    try:
         supa_payload = json.dumps({
             "p_code": new_key,
             "p_email": req.email,
